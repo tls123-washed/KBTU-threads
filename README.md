@@ -1,187 +1,98 @@
-# Campus Threads
+# Campus Threads (KBTU Threads)
 
-Рабочий сайт: **[campus-threads-am1s.onrender.com](https://campus-threads-am1s.onrender.com/)**. Интерфейс и Python работают на Render, общая PostgreSQL — на Neon; компьютер разработчика для доступа не нужен.
+| | |
+| --- | --- |
+| **Lecture time** | Monday 11:00–13:00 |
+| **Practice time** | Thursday 13:00–14:00 |
+| **Group / Team** | Team 3 |
+| **Project name** | Campus Threads: a verified KBTU-only social network and event-ticket platform |
+| **Live demo** | https://campus-threads-am1s.onrender.com/ |
+| **Repository** | https://github.com/tls123-washed/IIS_kbtu |
 
-Для размещения в интернете используй [инструкцию Render Free + Neon Free](DEPLOY.md). В ней описано создание облачной базы, публикация сервера и подключение pgAdmin. Файлы `render.yaml` и `server/cloud.py` задают конфигурацию размещения.
+## Team
 
-В интерфейсе доступны десктопная навигация, светлая и тёмная темы, анимации кнопок. Регистрация по умолчанию использует `@kbtu.kz` и пароль, без письма с кодом. Результаты 20 основных проверок интерфейса, 5 проверок запуска и измерения нагрузки находятся в [TEST_REPORT.md](TEST_REPORT.md), команды повторного прогона — в [tests/README.md](tests/README.md).
+| Student ID | GitHub username | Contribution |
+| --- | --- | --- |
+| 25B152315 | [tls123-washed](https://github.com/tls123-washed) | Full-stack developer and UI/UX designer: FastAPI routes and browser client that connect the UI to PostgreSQL, feed, threads, communities, events UI, admin panel (event CRUD and roles), English/Russian interface, campus search, four interface styles, New Year theme, demo seed data, README and AI_USAGE |
+| 25B152277 | [EGOR4ES](https://github.com/EGOR4ES) | Research and market analysis: student survey (n = 31) and interviews, competitor analysis, SWOT, events dataset analysis, backend API testing (3 bugs found), user flow |
+| 25B150374 | [milanaso](https://github.com/milanaso) | Database developer and data analyst: EER diagram, PostgreSQL schema and keys, `@kbtu.kz` constraint, events and tickets tables, event archive instead of deletion, upload to Neon, database tests, analytics dashboard |
+| 25B150376 | [TEM1RON](https://github.com/TEM1RON) | Backend developer and server engineer: Render + Neon deployment, environment and health check, faster first page and startup recovery, connection-pool fix under load, startup and load testing |
+| 25B150372 | [gulim507](https://github.com/gulim507) | Product manager and system architect: aim and objectives, use-case diagram, system architecture and payment-failure analysis, 20 frontend test scenarios, database backup and restore check, response-time measurements |
 
-В [database/](database/README.md) лежат SQL-схема версии 11, справочники, инструкция восстановления в pgAdmin и диаграмма связей. Схема проверена восстановлением в пустую PostgreSQL и серверными тестами. Экспорт содержит только структуру и справочники.
+## What the system does
 
-В настройках боковой панели доступны английский интерфейс и переключатель «Новогодняя тема». Зимняя палитра зависит от выбранной светлой или тёмной темы. Оформление запоминается в этом браузере. В «Профиль → Изменить фото» можно выбрать JPG, PNG или WebP до 8 МБ. Браузер обрезает фото по центру, сервер проверяет JPEG и сохраняет его в PostgreSQL. Шапочка рисуется поверх аватара у зрителей с новогодней темой.
+Student life at KBTU is spread across many Telegram chats and Instagram pages, so students miss events and cannot find peers outside their group. Campus Threads puts conversations, communities and event tickets in one place that only KBTU students can join.
 
-В поиске `#хэштег` находит публикации с этим тегом, а слова ищутся в публикациях, профилях, сообществах и мероприятиях. В карточке мероприятия можно посмотреть фотографию и числа выданных пропусков и отмеченных посещений. С началом события оно автоматически попадает в архив. Модератор сайта или организатор события может отметить посещение по номеру пропуска. У модератора сайта также доступна «Сводка команды» с агрегатами PostgreSQL.
+- **Verified access.** Sign-up only with a `@kbtu.kz` email and a password (bcrypt). The session lives in an `HttpOnly` cookie.
+- **Feed and threads.** Posts, replies, anonymous posts, likes, follows and `#hashtags`. Open pages refresh about every 4 seconds.
+- **Profiles.** Faculty, year, bio and a profile photo (JPG/PNG/WebP up to 8 MB, stored in PostgreSQL).
+- **Communities.** Clubs with their own admins and moderators.
+- **Events with free tickets.** Seat limit, one ticket per student, safe handling of the last seat, check-in by ticket number, and an archive with attendance statistics.
+- **Admin panel.** Site moderators create, read, update and delete events, grant and revoke roles, delete posts and see a live team dashboard.
+- **Two languages and four styles.** Russian and English, light and dark themes, and an optional New Year theme.
 
-Если впервые открываешь этот проект, начни с [карты файлов и первого упражнения в pgAdmin](START_HERE.md).
+## Demo components
 
-Соцсеть KBTU с общей базой PostgreSQL. В пилот входят регистрация студентов по почте `@kbtu.kz`, лента, треды и ответы, лайки, подписки, поиск, сообщества и бесплатные билеты на мероприятия.
+| Component | Status | What is done | Code |
+| --- | --- | --- | --- |
+| 5+ functions | Works | Registration/login with `@kbtu.kz`, feed with threads and replies, likes and follows, communities, events with free tickets and check-in, profile photo upload, team dashboard | [auth.py](server/auth.py), [social.py](server/social.py), [events.py](server/events.py) |
+| Multi-language | Works | Full Russian and English UI, including server error messages. The choice is saved in the browser. | [i18n.js](site/i18n.js) |
+| Search | Works | One search box finds people, threads, communities and events; `#tag` finds the exact hashtag | [people.sql](server/sql/people.sql), [10_campus_dashboard.sql](server/schema/10_campus_dashboard.sql) |
+| Admin panel | Works | Event CRUD, grant/revoke site moderator and event organizer, role check in every SQL function, team dashboard | [admin.py](server/admin.py), [12_admin_panel.sql](server/schema/12_admin_panel.sql), [views.js](pilot/assets/views.js) |
 
-## Запуск на Windows для разработки
+Screenshots are in [docs/screenshots](docs/screenshots).
 
-### Если проект уже настроен на этом компьютере
+## Project structure
 
-В Проводнике дважды нажми [CampusThreads.cmd](CampusThreads.cmd). При запуске сайта программа включает локальную PostgreSQL при необходимости, применяет миграции и выводит текущий адрес.
+The course template asks for one `src/` folder. Our source code is split into three top-level folders because the live Render service starts `python -m server.cloud` from the repository root, so moving them would break the deployment. **These folders are our `src/`:**
 
-- **1** открывает работающий сайт или запускает его на этом ПК. Если порт `8000` занят, программа выберет свободный.
-- **2** запускает временную HTTPS-ссылку для просмотра разработки. Для сдачи и постоянного доступа используй Render и Neon.
-- **3** перезапускает сайт после изменений кода или `.env`. У временной ссылки меняется адрес.
-- **4** останавливает сайт и временную ссылку.
-- **5** назначает организатора мероприятий. Введи имя пользователя, с которым человек зарегистрировался в Campus Threads.
-- **6** открывает выдачу и отзыв прав модератора сайта или сообщества.
-- **0** закрывает меню. Его можно снова открыть двойным нажатием на тот же файл.
+| Folder | What it contains |
+| --- | --- |
+| [`server/`](server) | Backend: FastAPI app, API routes, auth, migrations runner. SQL functions in `server/sql/`, migrations in `server/schema/`. |
+| [`pilot/`](pilot) | Frontend of the live app: `index.html`, `assets/app.js` (API client and actions), `assets/views.js` (screens), CSS. |
+| [`site/`](site) | Shared UI helpers and translations (`ui.js`, `i18n.js`), base SQL schema in `site/sql/`, and the older PGlite teaching demo. |
+| [`database/`](database) | Full schema snapshot (version 12) and reference data to restore the database in pgAdmin. |
+| [`seed/`](seed) | Demo data with demo accounts. |
+| [`tests/`](tests) | API integration tests, browser scenarios, load test, and test reports. |
+| [`docs/`](docs) | Aim and objectives, research, competitors, SWOT, use-case and ER diagrams, architecture, test and reliability notes. |
 
-Для доступа из интернета ПК должен оставаться включённым и подключённым к сети. В этой копии `cloudflared.exe` лежит в папке `.runtime`. На другом ПК скачай [Cloudflare Tunnel для Windows](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/) и положи его в ту же папку под именем `cloudflared.exe` или добавь в PATH. [Документация временных ссылок](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+Config: [`.env.example`](.env.example) (no real secrets), [`.gitignore`](.gitignore), [`render.yaml`](render.yaml). Real passwords and keys live only in a local `.env` and in Render's environment settings.
 
-Python читает строку `DATABASE_URL` из локального файла `.env`. Для подготовленного окружения она указывает на `127.0.0.1:55432`, базу `campus_threads_pilot` и пользователя `campus_local`. Чтобы посмотреть ту же базу, зарегистрируй сервер с этими реквизитами в pgAdmin. В поле **Password** введи пароль пользователя PostgreSQL из `DATABASE_URL`. Затем открой **Databases → campus_threads_pilot → Schemas → public → Tables**.
+## How to run
 
-### Если настраиваешь проект с нуля
+**Tools:** Python 3.11+ (Render uses 3.12), PostgreSQL 16+ (tested on 18), Git. pgAdmin is optional.
 
-1. В pgAdmin создайте отдельную пустую базу `campus_threads_pilot`. Для размещения пилота используйте отдельного пользователя PostgreSQL с доступом к этой базе. Его укажите владельцем базы.
-2. В PowerShell из папки проекта создайте окружение Python 3.11+ и заполните настройки. Сгенерируйте секрет, скопируйте его в `APP_SECRET` и подставьте свои реквизиты в `DATABASE_URL`.
-
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-   Copy-Item .env.example .env
-   .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
-   ```
-
-3. Примените миграции и запустите приложение. Повторный запуск миграций пропустит уже применённые файлы.
-
-   ```powershell
-   .\.venv\Scripts\python.exe -m server.manage migrate
-   .\.venv\Scripts\python.exe -m uvicorn server.main:app --host 127.0.0.1 --port 8000
-   ```
-
-4. Откройте [локальное приложение](http://127.0.0.1:8000). Заполните форму с адресом `@kbtu.kz`, данными студента и паролем, затем нажмите «Создать аккаунт». Письмо и код не нужны.
-
-При запуске на другом порту измените `APP_ORIGIN` и введите в браузере тот же адрес. Например, `localhost` и `127.0.0.1` считаются разными источниками. Проверить доступность сервера и базы можно через [ручку health](http://127.0.0.1:8000/api/health). Контракт API доступен в [Swagger UI](http://127.0.0.1:8000/docs).
-
-### Когда создаются таблицы
-
-Сначала в PostgreSQL должна существовать пустая база. Команда `python -m server.manage migrate` подключается к ней и выполняет SQL по порядку из [manage.py](server/manage.py). Базовые таблицы `users`, `posts` и другие создаются из [01_schema.sql](site/sql/01_schema.sql), а `events` и `event_tickets` добавляет [02_pilot.sql](server/schema/02_pilot.sql). Применённые версии записываются в `public.campus_migrations`, поэтому при повторном запуске выполняются только новые миграции. Чтобы проверить, к какой базе подключён Query Tool, выполни:
-
-```sql
-SELECT current_database(), inet_server_port();
-SELECT version FROM public.campus_migrations ORDER BY version;
+```powershell
+git clone https://github.com/tls123-washed/IIS_kbtu.git
+cd IIS_kbtu
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+# Edit .env: DATABASE_URL to an EMPTY database, APP_SECRET to a random string:
+.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
+.\.venv\Scripts\python.exe -m server.manage migrate
+psql "<your DATABASE_URL>" -v ON_ERROR_STOP=1 -f seed/demo_data.sql
+.\.venv\Scripts\python.exe -m uvicorn server.main:app --host 127.0.0.1 --port 8000
 ```
 
-## Разбор по шагам
+Open http://127.0.0.1:8000 and sign in with a demo account from [seed/README.md](seed/README.md): `demo.student` (user) or `demo.admin` (site moderator). The demo password is in that file. API docs are at http://127.0.0.1:8000/docs.
 
-Открытая страница запрашивает актуальные данные примерно раз в четыре секунды. Это касается ленты, ответов, лайков, профилей, сообществ и мероприятий. Поля ввода остаются на месте, поэтому можно продолжать писать ответ. Чтобы увидеть изменения после редактирования кода, используй пункт **3** в меню запуска.
+On Windows the team also uses [CampusThreads.cmd](CampusThreads.cmd), a menu that starts a local PostgreSQL, applies migrations and runs the site. A detailed Russian developer guide is in [README.ru.md](README.ru.md), and cloud deployment is described in [DEPLOY.md](DEPLOY.md).
 
-### 1. Проследите запрос от кнопки до базы
-
-```mermaid
-flowchart LR
-    A["Форма в браузере"] -->|"fetch + JSON"| B["Маршрут FastAPI"]
-    B -->|"SQL с параметрами"| C["PostgreSQL"]
-    C -->|"Строки результата"| B
-    B -->|"HTTP + JSON"| A
-```
-
-Откройте DevTools → Network и опубликуйте тред. В [app.js](pilot/assets/app.js) форма вызывает `POST /api/posts` с текстом. В [social.py](server/social.py) маршрут проверяет данные, берёт ID автора из сессии и вызывает `campus_api.publish_post`. Функция в [posts.sql](server/sql/posts.sql) сохраняет тред и хэштеги в одной транзакции. В ответе приходит `post_id`, по которому фронтенд открывает тред.
-
-**Упражнение.** Ответьте на тред в сообществе. Сравните тело запроса с записью в таблице `posts` и найдите триггер `trg_reply_community` в [SQL-файле](site/sql/03_views_triggers.sql), который заполняет `community_id` ответа.
-
-### 2. Создайте аккаунт и изучите сессии
-
-Форма отправляет `POST /api/auth/register` с адресом `@kbtu.kz`, именем пользователя, данными студента и паролем. Python проверяет домен и поля, хеширует пароль через bcrypt. SQL-функция `campus_api.create_domain_student` создаёт профиль, а `campus_api.create_session` записывает хеш случайного токена. Изменения сохраняются одной транзакцией. Браузер получает cookie с флагом `HttpOnly`; после перезагрузки `/api/auth/me` восстанавливает вход. Выход удаляет сессию.
-
-Регистрация по письму удалена. Окончание адреса проверяется, владение почтовым ящиком не подтверждается. В `users` остаются `domain_registration = TRUE` и пустое `email_verified_at`.
-
-**Упражнение.** Создайте аккаунт, посмотрите `SELECT user_id, username, domain_registration FROM users;`, затем войдите и выйдите. Сравните число строк в `sessions` после этих действий. Пароль и сам токен в запросах не выводите.
-
-### 3. Создайте сообщество и мероприятие
-
-1. Войдите и откройте **Сообщества → Создать сообщество**. После сохранения откроется страница сообщества, а создатель станет его администратором. PostgreSQL записывает сообщество и членство в одной транзакции. [SQL создания](server/sql/organizers.sql)
-2. Создавать мероприятия могут **модераторы сайта и организаторы**. В облаке роль выдаётся через Neon → SQL Editor, в локальной разработке — через меню Windows. Затем откройте **Мероприятия → Создать мероприятие**, укажите название, место, время по Алматы и количество пропусков. Кнопка доступна и на вкладке «Мои билеты»; после публикации откроется афиша с новым событием. [Маршрут публикации](server/events.py)
-3. Участник нажимает **Получить бесплатный пропуск**. В **Мои билеты** появляется номер пропуска. База проверяет время, число мест и наличие билета у пользователя. Одновременные запросы на последнее место обрабатываются последовательно, а повторный запрос возвращает существующий билет. [SQL выдачи пропуска](server/sql/events.sql)
-
-**Упражнение.** Создайте мероприятие с одним местом. Откройте его в двух браузерных профилях с разными аккаунтами и попробуйте взять пропуск одновременно. Затем проверьте `SELECT * FROM event_tickets;`.
-
-Роль можно также назначить в Query Tool командой `SELECT campus_api.grant_event_organizer('имя_пользователя');`. Функция возвращает `TRUE`, если профиль найден.
-
-#### Как выдать или снять роль модератора
-
-1. Открой `CampusThreads.cmd` и выбери **6. Права модераторов**.
-2. Выбери выдачу или снятие роли. Укажи логин Campus Threads, для сообщества также введи его точное название. Будущий модератор сообщества сначала должен вступить в него.
-3. **Модератор сайта** может удалять посты и ответы по всему сайту и публиковать мероприятия. **Модератор или администратор сообщества** может удалять публикации внутри своего сообщества; эта локальная роль не даёт прав на общую афишу. При снятии роли модератора сообщества пользователь становится обычным участником. База проверяет права при каждом действии. [Функции выдачи ролей и проверки прав](server/sql/moderation.sql)
-
-Для работы с событиями без модерации постов можно отдельно выдать роль организатора через пункт **5**. Если у пользователя только модерка сайта, её снятие сразу убирает возможность создавать мероприятия. Если отдельно выдана роль организатора, она сохраняется. В облаке используются `SELECT campus_api.change_moderator('логин', TRUE);` и `SELECT campus_api.grant_event_organizer('логин');`. В пустой афише для модератора уже доступна кнопка создания; готовые события автоматически не добавляются.
-
-### 4. Проверьте пилот отдельно от учебных данных
-
-Миграции загружают схему и справочник факультетов. Пользователи, треды, сообщества, мероприятия и билеты появляются после действий в приложении.
-
-Существующая база в pgAdmin и хранилища учебного демо отдельны от пилота. Если в пилотной базе уже есть данные пробного прогона, остановите сервер, сделайте резервную копию через **Backup** в pgAdmin, проверьте сервер и имя базы, затем выполните [reset_pilot.sql](server/schema/reset_pilot.sql). Скрипт очистит пользовательские таблицы и каталоги мероприятий и сообществ, сохранив миграции и справочник факультетов.
-
-```sql
-SELECT current_database();
-SELECT (SELECT count(*) FROM users) AS users,
-       (SELECT count(*) FROM posts) AS posts,
-       (SELECT count(*) FROM communities) AS communities,
-       (SELECT count(*) FROM events) AS events,
-       (SELECT count(*) FROM event_tickets) AS tickets;
-```
-
-## Регистрация с почтой и паролем
-
-По умолчанию используется `AUTH_MODE=domain`. Один экран содержит почту, имя, фамилию, логин, факультет, курс и пароль. Кнопок отправки кода и подтверждения письма больше нет. Старые значения `AUTH_MODE=code` и `AUTH_MODE=both` обрабатываются как `domain`, поэтому старый файл настроек не вернёт удалённую функцию.
-
-Форма находится в [views.js](pilot/assets/views.js), обработчик в [auth.py](server/auth.py), SQL создания профиля в [domain_registration.sql](server/sql/domain_registration.sql). Миграция [08_remove_email_codes.sql](server/schema/08_remove_email_codes.sql) удаляет устаревшие коды и их функции; пользовательские аккаунты, публикации и билеты сохраняются. Ранние миграции остаются историей структуры, последняя миграция приводит её к актуальному состоянию.
-
-## Вход через Microsoft без письма
-
-При `AUTH_MODE=microsoft` студент нажимает «Войти через Microsoft», выбирает свой аккаунт КБТУ и в первый раз заполняет имя пользователя, факультет и курс. При следующих входах Campus Threads узнаёт его по ID аккаунта в каталоге Microsoft. Веб-приложению нужны данные для входа, а доступ к почтовому ящику выдаётся отдельно. [Как работает вход веб-приложения через MSAL](https://learn.microsoft.com/en-us/entra/msal/python/getting-started/acquiring-tokens#acquire-token-by-authorization-code-flow)
-
-1. В [Microsoft Entra](https://entra.microsoft.com/) зарегистрируйте **Campus Threads Sign-in** в каталоге КБТУ. Выберите **Accounts in this organizational directory only**. В **Overview** найдите **Directory (tenant) ID** и **Application (client) ID**. Если каталог ограничивает регистрацию или согласие, эти шаги выполняет ИТ КБТУ.
-2. В **Authentication → Add a platform → Web** добавьте адрес `http://localhost:8000/api/auth/microsoft/callback` для локальной пробы. Для пилота используйте HTTPS-адрес своего сайта с тем же путём. [Настройка redirect URI](https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-redirect-uri)
-3. В **Token configuration → Add optional claim → ID** добавьте `acct`. Это поле позволяет принять участников каталога КБТУ и отклонить гостевые аккаунты. [Настройка дополнительных полей токена](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims), [проверка участников и гостей](https://learn.microsoft.com/en-us/security/zero-trust/develop/zero-trust-token-customization)
-4. В **Certificates & secrets → Client secrets → New client secret** скопируйте **Value** и сохраните в локальном `.env`. Для теста на этом компьютере используйте следующие значения. Храните секрет в `.env` или настройках секретов хостинга.
-
-   ```dotenv
-   AUTH_MODE=microsoft
-   APP_ORIGIN=http://localhost:8000
-   MS_LOGIN_TENANT_ID=идентификатор-каталога-КБТУ
-   MS_LOGIN_CLIENT_ID=идентификатор-приложения
-   MS_LOGIN_CLIENT_SECRET='значение-секрета'
-   ```
-
-5. Примените миграции и перезапустите сервер. Для входа откройте [localhost:8000](http://localhost:8000/), чтобы адрес совпал с `APP_ORIGIN`. Параметр `--no-access-log` исключит адрес callback с одноразовым параметром из журнала Uvicorn.
-
-   ```powershell
-   .\.venv\Scripts\python.exe -m server.manage migrate
-   .\.venv\Scripts\python.exe -m uvicorn server.main:app --host 127.0.0.1 --port 8000 --no-access-log
-   ```
-
-Ранее подтверждённый профиль можно связать с Microsoft: войди по паролю и нажми **Подключить Microsoft** в профиле. Для обычной регистрации с паролем оставь `AUTH_MODE=domain`; отправка писем не используется.
-
-Код входа находится в [microsoft.py](server/microsoft.py). Запросы к базе и привязка аккаунта описаны в [microsoft.sql](server/sql/microsoft.sql). При входе браузер получает сессию Campus Threads, а в PostgreSQL сохраняется связь профиля с идентификатором Microsoft.
-
-## Доступ пользователям
-
-Публикация на бесплатных Render и Neon описана в [DEPLOY.md](DEPLOY.md). Для регистрации используется адрес `@kbtu.kz` и пароль. Почтовые службы, SMTP и Microsoft Graph для этого не нужны.
-
-## Что положить на GitHub
-
-Если преподавателю нужен код, создай репозиторий с видимостью **Private** и пригласи его по имени пользователя GitHub через **Settings → Collaborators**. При доступе к репозиторию преподаватель увидит файлы, добавленные в коммиты. Если для сдачи достаточно публичной страницы проекта, её можно сделать отдельным репозиторием с описанием и демонстрационными скриншотами. [Видимость репозитория](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-repository-visibility), [приглашение преподавателя](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository)
-
-- **В репозиторий с кодом** добавь `server/`, `pilot/`, `site/`, `tests/`, файлы зависимостей, `CampusThreads.cmd`, `serve.py`, документацию, `.gitignore` и шаблон `.env.example`. В `server/schema/` и `site/sql/` лежат SQL-скрипты для создания структуры базы.
-- **На компьютере** храни рабочий `.env`, данные и резервные копии PostgreSQL, файлы туннеля, письма из `.mailbox`, кеш токенов и локальные скриншоты. Основные пути уже указаны в `.gitignore`.
-
-После `git add .` проверь список командой `git diff --cached --name-only` перед первым коммитом. Пользователям передавай публичную ссылку Render. [Как GitHub и Git обрабатывают игнорируемые файлы](https://docs.github.com/en/get-started/git-basics/ignoring-files)
-
-## Проверки и учебное демо
-
-Для интеграционных тестов создайте отдельную базу, имя которой оканчивается на `_test`. Тесты очищают её между сценариями.
+## Tests
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-$env:TEST_DATABASE_URL = 'postgresql://campus_app:CHANGE_ME@127.0.0.1:5432/campus_threads_test'
+$env:TEST_DATABASE_URL = 'postgresql://USER:PASSWORD@127.0.0.1:5432/campus_threads_test'
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p test_pilot.py -v
 ```
 
-Исходное демо с SQL-консолью запускается командой `python serve.py` на порту 8080. Оно использует PGlite и отдельное хранилище браузера. Подробности в [учебном разборе демо](README-demo.md).
+- **API integration tests:** 15/15 pass on a separate `*_test` database.
+- **Browser scenarios:** 20/20 pass (Playwright). There are also 5 startup checks and 2 event scenarios.
+- **Load test:** 100 simultaneous clients made 1,200 requests with 0 errors on a local server.
 
-Документация к использованным механизмам. [Транзакции в Psycopg](https://www.psycopg.org/psycopg3/docs/basic/transactions.html), [параметры SQL](https://www.psycopg.org/psycopg3/docs/basic/params.html), [блокировки строк PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS).
+Details are in [TEST_REPORT.md](TEST_REPORT.md) and [tests/README.md](tests/README.md).
+
+## Documentation
+
+See [docs/README.md](docs/README.md) for the full list: aim and objectives, research, competitors, SWOT, use-case diagram, ER diagram, architecture, user flow, and test and reliability notes. AI use is described in [AI_USAGE.md](AI_USAGE.md).
