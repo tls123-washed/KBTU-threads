@@ -4,7 +4,8 @@
 | --- | --- |
 | **Lecture time** | Monday 11:00–13:00 |
 | **Practice time** | Thursday 13:00–14:00 |
-| **Group / Team** | Team 3 |
+| **School / Program** | School of Information Technology and Engineering (SITE), IT Management |
+| **Team number** | Team 3 |
 | **Project name** | Campus Threads: a verified KBTU-only social network and event-ticket platform |
 | **Live demo** | https://campus-threads-am1s.onrender.com/ |
 | **Repository** | https://github.com/tls123-washed/IIS_kbtu |
