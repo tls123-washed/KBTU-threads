@@ -67,6 +67,7 @@ const titles = {
   compose: 'Новый тред', communities: 'Сообщества', community: 'Сообщество',
   profile: 'Профиль', events: 'Мероприятия', createCommunity: 'Новое сообщество',
   createEvent: 'Новое мероприятие', event: 'Мероприятие', analytics: 'Сводка команды', thread: 'Тред',
+  admin: 'Админ-панель', editEvent: 'Изменить мероприятие',
 };
 document.documentElement.lang = language();
 $('#languageSelect').value = language();
@@ -94,6 +95,7 @@ async function render() {
   document.body.classList.toggle('authed', Boolean(app.me));
   $('#pageTitle').textContent = t(titles[v.name] || 'Campus Threads');
   $('#analyticsLink').hidden = !app.me?.site_moderator;
+  $('#adminLink').hidden = !app.me?.site_moderator;
   $('#sidebarAccount').innerHTML = app.me ? `<button data-act="profile" data-id="${app.me.user_id}">
     ${avatar(app.me.full_name, app.me.user_id, 36, false, app.me.avatar_version)}<span><b>${esc(app.me.full_name)}</b><small>@${esc(app.me.username)}</small></span></button>` : '';
   for (const button of $('#navigation').querySelectorAll('button')) {
@@ -224,6 +226,8 @@ const actions = {
   microsoft() { location.assign('/api/auth/microsoft/start'); },
   feedtab(el) { return go('feed', { tab: el.dataset.tab }, false); },
   eventtab(el) { return go('events', { tab: el.dataset.tab }, false); },
+  admintab(el) { return go('admin', { tab: el.dataset.tab }, false); },
+  editEvent(el) { return go('editEvent', { id: Number(el.dataset.id) }); },
   nextPage(el) {
     const { name, tab, cursor, trail = [] } = app.view;
     return go(name, { tab, cursor: el.dataset.cursor, trail: [...trail, cursor] }, false);
@@ -278,6 +282,18 @@ const actions = {
     if (app.view === view) await go('events', { tab: 'mine' }, false);
     toast(t('Пропуск добавлен в «Мои билеты».'));
   },
+  async adminDeleteEvent(el) {
+    if (!confirm(t('Удалить мероприятие вместе со всеми пропусками?'))) return;
+    await api('/admin/events/' + el.dataset.id, { method: 'DELETE' });
+    await refresh();
+    toast(t('Мероприятие удалено.'));
+    refreshContext();
+  },
+  async adminRevoke(el) {
+    await api('/admin/roles', { method: 'PUT', body: { username: el.dataset.user, role: el.dataset.role, enabled: false } });
+    await refresh();
+    toast(t('Роль снята.'));
+  },
 };
 
 const forms = {
@@ -308,6 +324,23 @@ const forms = {
     await go('event', { id: event.event_id }, false);
     toast(t('Мероприятие опубликовано.'));
     refreshContext();
+  },
+  async editEvent(data, form) {
+    const { photo, ...fields } = data;
+    const cover = photo?.size ? await encodePhoto(photo) : null;
+    await api('/admin/events/' + form.dataset.id, {
+      method: 'PUT', body: { ...fields, cover, capacity: Number(fields.capacity) },
+    });
+    app.history = [{ name: 'admin' }];
+    await go('event', { id: Number(form.dataset.id) }, false);
+    toast(t('Изменения сохранены.'));
+    refreshContext();
+  },
+  async adminRole(data, form) {
+    await api('/admin/roles', { method: 'PUT', body: { username: data.username, role: data.role, enabled: true } });
+    form.reset();
+    await refresh();
+    toast(t('Роль выдана.'));
   },
   async checkIn(data, form) {
     const result = await send(`/events/${form.dataset.id}/check-in`, { ticket_id: data.ticket_id.trim() });

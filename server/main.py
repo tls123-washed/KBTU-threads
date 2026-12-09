@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from psycopg.errors import ForeignKeyViolation
 from psycopg_pool import PoolTimeout
 
-from . import auth, events, microsoft, social
+from . import admin, auth, events, microsoft, social
 from .config import ROOT, settings
 from .db import Db, MIGRATION_VERSION, make_pool
 
@@ -39,6 +39,7 @@ app.include_router(auth.router)
 app.include_router(microsoft.router)
 app.include_router(social.router)
 app.include_router(events.router)
+app.include_router(admin.router)
 
 
 @app.middleware("http")

@@ -108,6 +108,19 @@ const en = {
   'Нельзя подписаться на себя.': 'You cannot follow yourself.',
   'База временно недоступна. Попробуйте ещё раз.': 'The database is temporarily unavailable. Try again.',
   'Курсор страницы недействителен.': 'The page link is invalid.',
+  'Админ-панель': 'Admin panel', 'Роли': 'Roles', 'Изменить': 'Edit', 'Удалить': 'Delete', 'Снять': 'Revoke',
+  'Предстоящее': 'Upcoming', 'Мероприятий пока нет.': 'No events yet.', 'Изменить мероприятие': 'Edit event',
+  'Новое фото (необязательно)': 'New photo (optional)', 'Сохранить изменения': 'Save changes',
+  'Организатор мероприятий': 'Event organizer', 'Модератор сайта': 'Site moderator', 'Роль': 'Role',
+  'Выдать роль': 'Grant role', 'Пользователи с ролями': 'Users with roles',
+  'Модератор сайта управляет мероприятиями и ролями и может удалять публикации. Организатор публикует мероприятия и отмечает посещения своих событий.':
+    'A site moderator manages events and roles and can delete posts. An event organizer publishes events and checks in attendees at their own events.',
+  'Удалить мероприятие вместе со всеми пропусками?': 'Delete this event together with all its tickets?',
+  'Мероприятие удалено.': 'Event deleted.', 'Изменения сохранены.': 'Changes saved.',
+  'Роль выдана.': 'Role granted.', 'Роль снята.': 'Role revoked.',
+  'Админ-панель доступна модераторам сайта.': 'The admin panel is available to site moderators.',
+  'Вместимость не может быть меньше числа выданных пропусков.': 'Capacity cannot be lower than the number of issued tickets.',
+  'Нельзя снять роль модератора с самого себя.': 'You cannot remove your own moderator role.',
 };
 
 export function language() {

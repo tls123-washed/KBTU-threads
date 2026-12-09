@@ -22,6 +22,7 @@ MIGRATIONS = (
     (9, "server/schema/09_moderator_events.sql"),
     (10, "server/schema/10_campus_dashboard.sql"),
     (11, "server/schema/11_profile_photos.sql"),
+    (12, "server/schema/12_admin_panel.sql"),
 )
 
 

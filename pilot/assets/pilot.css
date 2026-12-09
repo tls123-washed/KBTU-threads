@@ -311,6 +311,14 @@ body.authed .sidebar-compose { display: inline-flex; }
 .event-cover { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); }
 .page-controls { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 20px; }
 .page-controls span { color: var(--ink-3); font-size: 12px; font-family: var(--mono); }
+.admin-toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px var(--pad); border-bottom: 1px solid var(--line); }
+.admin-list { list-style: none; margin: 0; padding: 0; }
+.admin-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px var(--pad); border-bottom: 1px solid var(--line); }
+.admin-list li > span:first-child { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.admin-list li > span:first-child .event-title { justify-self: start; font-weight: 600; text-align: left; }
+.admin-list small { color: var(--ink-3); font-size: 12.5px; }
+.admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.btn.danger { color: var(--danger); }
 .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 20px 0; }
 .metric-grid div { padding: 14px 16px; border-radius: var(--radius-sm); background: var(--field); border: 1px solid var(--line); }
 .metric-grid dt { font-size: 12.5px; color: var(--ink-3); }

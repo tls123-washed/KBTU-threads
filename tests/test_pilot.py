@@ -3,6 +3,7 @@ import os
 import json
 import re
 import unittest
+from datetime import timedelta
 from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
@@ -340,6 +341,72 @@ class PilotTest(unittest.TestCase):
             db.execute("SELECT campus_api.change_moderator('event_mod', FALSE)")
         self.assertEqual(moderator.get("/api/events").headers["X-Can-Create-Event"], "1")
         self.assertEqual(moderator.post("/api/events", json={**event, "title": "Встреча организатора"}).status_code, 201)
+
+    def test_admin_panel_event_crud_and_roles(self):
+        admin = self.client
+        member = TestClient(app, base_url=ORIGIN, headers={"Origin": ORIGIN})
+        self.addCleanup(member.close)
+        self.register(admin, "site_admin")
+        self.register(member, "regular")
+        # Обычный пользователь не видит админ-панель и не может менять роли.
+        self.assertEqual(member.get("/api/admin/events").status_code, 403)
+        self.assertEqual(member.get("/api/admin/roles").status_code, 403)
+        self.assertEqual(member.put("/api/admin/roles", json={
+            "username": "regular", "role": "moderator", "enabled": True}).status_code, 403)
+        with psycopg.connect(self.url) as db:
+            db.execute("SELECT campus_api.change_moderator('site_admin', TRUE)")
+            future = db.execute("SELECT (now() AT TIME ZONE 'Asia/Almaty') + interval '2 days'").fetchone()[0]
+        start = future.replace(second=0, microsecond=0).isoformat()
+
+        # Create и Read.
+        created = admin.post("/api/events", json={"title": "Хакатон", "venue": "Аудитория 202",
+                                                  "starts_at": start, "capacity": 2})
+        self.assertEqual(created.status_code, 201, created.text)
+        event_id = created.json()["event_id"]
+        self.assertEqual(member.post(f"/api/events/{event_id}/ticket").status_code, 200)
+        self.assertEqual(admin.post(f"/api/events/{event_id}/ticket").status_code, 200)
+        listed = admin.get("/api/admin/events").json()
+        self.assertEqual([(e["title"], e["registered"], e["organizer"]) for e in listed],
+                         [("Хакатон", 2, "site_admin")])
+
+        # Update: вместимость не опускается ниже числа выданных пропусков.
+        update = {"title": "Хакатон KBTU", "description": "Командный формат", "venue": "Аудитория 305",
+                  "starts_at": start, "capacity": 5}
+        self.assertEqual(admin.put(f"/api/admin/events/{event_id}", json={**update, "capacity": 0}).status_code, 422)
+        too_small = admin.put(f"/api/admin/events/{event_id}", json={**update, "capacity": 1})
+        self.assertEqual(too_small.status_code, 409, too_small.text)
+        self.assertEqual(admin.put(f"/api/admin/events/{event_id}", json=update).status_code, 204)
+        detail = member.get(f"/api/events/{event_id}").json()
+        self.assertEqual((detail["title"], detail["venue"], detail["capacity"]),
+                         ("Хакатон KBTU", "Аудитория 305", 5))
+        past = (future - timedelta(days=5)).replace(microsecond=0).isoformat()
+        self.assertEqual(admin.put(f"/api/admin/events/{event_id}", json={**update, "starts_at": past}).status_code, 422)
+        self.assertEqual(admin.put("/api/admin/events/999999", json=update).status_code, 404)
+        self.assertEqual(member.put(f"/api/admin/events/{event_id}", json=update).status_code, 403)
+
+        # Roles: выдача, список, снятие; себя снять нельзя.
+        for role in ("organizer", "moderator"):
+            granted = admin.put("/api/admin/roles", json={"username": "@Regular", "role": role, "enabled": True})
+            self.assertEqual(granted.status_code, 204, granted.text)
+        roles = {r["username"]: (r["site_moderator"], r["organizer"]) for r in admin.get("/api/admin/roles").json()}
+        self.assertEqual(roles, {"regular": (True, True), "site_admin": (True, False)})
+        self.assertEqual(member.get("/api/admin/events").status_code, 200)
+        self.assertEqual(admin.put("/api/admin/roles", json={
+            "username": "site_admin", "role": "moderator", "enabled": False}).status_code, 409)
+        self.assertEqual(admin.put("/api/admin/roles", json={
+            "username": "nobody", "role": "organizer", "enabled": True}).status_code, 404)
+        self.assertEqual(admin.put("/api/admin/roles", json={
+            "username": "regular", "role": "moderator", "enabled": False}).status_code, 204)
+        self.assertEqual(member.get("/api/admin/events").status_code, 403)
+        self.assertEqual(admin.get("/api/admin/roles").json()[0]["organizer"], True)
+
+        # Delete: пропуска удаляются вместе с мероприятием.
+        self.assertEqual(member.delete(f"/api/admin/events/{event_id}").status_code, 403)
+        self.assertEqual(admin.delete(f"/api/admin/events/{event_id}").status_code, 204)
+        self.assertEqual(admin.delete(f"/api/admin/events/{event_id}").status_code, 404)
+        self.assertEqual(member.get("/api/tickets").json(), [])
+        self.assertEqual(admin.get("/api/tickets").json(), [])
+        self.assertEqual(admin.get("/api/admin/events").json(), [])
 
     def test_profile_photo_replacement_and_anonymous_posts(self):
         client = self.client

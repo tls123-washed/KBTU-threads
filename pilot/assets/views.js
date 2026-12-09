@@ -167,6 +167,7 @@ export function createViews(api, app) {
         ${me ? `<form class="bio-form" data-form="bio"><input name="bio" maxlength="160" value="${esc(p.bio || '')}" placeholder="${t('Добавьте био (до 160 символов)')}"><button class="btn sm" type="submit">${t('Сохранить')}</button></form>`
              : `<div data-live="bio">${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ''}</div>`}
         ${me && app.auth.microsoft ? `<button class="btn sm" data-act="microsoft">${t('Подключить Microsoft')}</button>` : ''}
+        ${me && app.me.site_moderator ? `<button class="btn sm" data-act="go" data-go="admin">${t('Админ-панель')}</button>` : ''}
         <div data-live="profile-stats">
         <div class="stats">
           <span><b>${p.followers}</b> ${t('подписчиков')}</span><span><b>${p.following}</b> ${t('подписок')}</span><span><b>${p.posts}</b> ${t('постов')}</span>
@@ -300,6 +301,67 @@ export function createViews(api, app) {
         <dl class="metric-grid">${metrics.map(([key, label]) => `<div><dt>${t(label)}</dt><dd>${summary[key]}</dd></div>`).join('')}</dl>
         <p class="event-meta">${t('Обновлено')} ${esc(new Date(summary.updated_at).toLocaleTimeString(locale(), { timeZone: 'Asia/Almaty' }))}</p>
       </section>`;
+    },
+
+    async admin(v) {
+      const tab = v.tab === 'roles' ? 'roles' : 'events';
+      const rows = await api(tab === 'roles' ? '/admin/roles' : '/admin/events');
+      const tabs = `<div class="seg" role="tablist">
+        <button class="${tab === 'events' ? 'on' : ''}" data-act="admintab" data-tab="events">${t('Мероприятия')}</button>
+        <button class="${tab === 'roles' ? 'on' : ''}" data-act="admintab" data-tab="roles">${t('Роли')}</button>
+      </div>`;
+      if (tab === 'roles') {
+        return `${backbar(t('Админ-панель'))}${tabs}
+        <form class="form manage-form" data-form="adminRole">
+          <p>${t('Модератор сайта управляет мероприятиями и ролями и может удалять публикации. Организатор публикует мероприятия и отмечает посещения своих событий.')}</p>
+          <label>${t('Имя пользователя')}<input name="username" maxlength="31" autocomplete="off" required></label>
+          <label>${t('Роль')}<select name="role">
+            <option value="organizer">${t('Организатор мероприятий')}</option>
+            <option value="moderator">${t('Модератор сайта')}</option>
+          </select></label>
+          <button class="btn primary" type="submit">${t('Выдать роль')}</button>
+        </form>
+        <div data-live="admin-roles"><div class="replies-h">${t('Пользователи с ролями') + ' ·'} ${rows.length}</div>
+        <ul class="admin-list">${rows.map(r => `<li>
+          <span><b>${esc(r.full_name)}</b><small>@${esc(r.username)}</small></span>
+          <span class="admin-actions">
+            ${r.site_moderator ? `<span class="badge m">${t('Модератор сайта')}</span>${r.user_id === app.me.user_id ? '' :
+              `<button class="btn sm" data-act="adminRevoke" data-user="${esc(r.username)}" data-role="moderator">${t('Снять')}</button>`}` : ''}
+            ${r.organizer ? `<span class="badge g">${t('Организатор мероприятий')}</span>
+              <button class="btn sm" data-act="adminRevoke" data-user="${esc(r.username)}" data-role="organizer">${t('Снять')}</button>` : ''}
+          </span></li>`).join('')}</ul></div>`;
+      }
+      return `${backbar(t('Админ-панель'))}${tabs}
+        <div class="admin-toolbar">
+          <button class="btn sm primary" data-act="go" data-go="createEvent">${t('Создать мероприятие')}</button>
+          <button class="btn sm" data-act="go" data-go="analytics">${t('Сводка команды')}</button>
+        </div>
+        <div data-live="admin-events">
+        ${rows.length ? `<ul class="admin-list">${rows.map(e => `<li>
+          <span><button class="link event-title" data-act="event" data-id="${e.event_id}">${esc(e.title)}</button>
+            <small>${esc(eventDate().format(new Date(e.starts_at)))} · ${esc(e.venue)}</small>
+            <small class="mono">${t('Выдано пропусков')} ${e.registered} / ${e.capacity} · ${e.started ? t('Архив') : t('Предстоящее')}${e.organizer ? ' · @' + esc(e.organizer) : ''}</small></span>
+          <span class="admin-actions">
+            <button class="btn sm" data-act="editEvent" data-id="${e.event_id}">${t('Изменить')}</button>
+            <button class="btn sm danger" data-act="adminDeleteEvent" data-id="${e.event_id}">${t('Удалить')}</button>
+          </span></li>`).join('')}</ul>` : `<div class="empty">${t('Мероприятий пока нет.')}</div>`}</div>`;
+    },
+
+    async editEvent(v) {
+      const e = await api('/events/' + v.id);
+      // datetime-local ожидает время Алматы в виде 2026-12-31T18:00.
+      const local = new Date(e.starts_at).toLocaleString('sv-SE', { timeZone: 'Asia/Almaty' }).replace(' ', 'T').slice(0, 16);
+      return `
+      ${backbar(t('Изменить мероприятие'))}
+      <form class="form manage-form" data-form="editEvent" data-id="${e.event_id}">
+        <label>${t('Название')}<input name="title" maxlength="100" required value="${esc(e.title)}"></label>
+        <label>${t('Описание')}<textarea name="description" rows="4" maxlength="600">${esc(e.description || '')}</textarea></label>
+        <label>${t('Место')}<input name="venue" maxlength="120" required value="${esc(e.venue)}"></label>
+        <label>${t('Дата и время по Алматы')}<input type="datetime-local" name="starts_at" required value="${esc(local)}"></label>
+        <label>${t('Количество пропусков')}<input type="number" name="capacity" min="${Math.max(1, e.registered)}" max="2147483647" step="1" required value="${e.capacity}"></label>
+        <label>${t('Новое фото (необязательно)')}<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+        <button class="btn primary" type="submit">${t('Сохранить изменения')}</button>
+      </form>`;
     },
 
     createEvent() {
