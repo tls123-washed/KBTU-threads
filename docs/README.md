@@ -7,7 +7,7 @@ Each document was added by the team member who owns that part of the work, from 
 | Topic | File | Owner |
 | --- | --- | --- |
 | Problem, aim and objectives | [aim-and-objectives.md](aim-and-objectives.md) | Gulim (25B150372) |
-| Use-case diagram (3 actors, 9 use cases) | [use-case-diagram.md](use-case-diagram.md) · [PNG](use-case-diagram.png) | Gulim (25B150372) |
+| Use-case diagram (3 actors, 12 use cases) | [use-case-diagram.md](use-case-diagram.md) · [PNG](use-case-diagram.png) | Gulim (25B150372) |
 | Competitor analysis | [competitors.md](competitors.md) | Egor (25B152277) |
 | SWOT | [swot.md](swot.md) | Egor (25B152277) |
 | ER diagram (PK and FK) | [er-diagram.md](er-diagram.md) · [PNG](er-diagram.png) | Milana (25B150374) |

@@ -84,10 +84,10 @@ On Windows the team also uses [CampusThreads.cmd](CampusThreads.cmd), a menu tha
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 $env:TEST_DATABASE_URL = 'postgresql://USER:PASSWORD@127.0.0.1:5432/campus_threads_test'
-.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_pilot.py -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-- **API integration tests:** 15/15 pass on a separate `*_test` database.
+- **API integration tests:** 20/20 pass on a separate `*_test` database (15 in `test_pilot.py`, 5 bug regression tests in `test_api_regressions.py`).
 - **Browser scenarios:** 20/20 pass (Playwright). There are also 5 startup checks and 2 event scenarios.
 - **Load test:** 100 simultaneous clients made 1,200 requests with 0 errors on a local server.
 
