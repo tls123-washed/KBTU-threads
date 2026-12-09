@@ -1,4 +1,4 @@
-> **Course:** IIS (Information Systems) · KBTU · **Team 3** · **Fall 2024**
+> **Course:** IIS (Information Systems) · KBTU · **Team 3** · **Fall 2026**
 > **Live:** https://campus-threads-am1s.onrender.com/
 > **Git workflow:** single push-to-main led by team lead (`tls123-washed`).
 > This is a workflow choice, not a statement about authorship.
