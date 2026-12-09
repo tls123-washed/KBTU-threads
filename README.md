@@ -1,3 +1,10 @@
+> **Course:** IIS (Information Systems) · KBTU · **Team 3** · **Fall 2024**
+> **Live:** https://campus-threads-am1s.onrender.com/
+> **Git workflow:** single push-to-main led by team lead (`tls123-washed`).
+> This is a workflow choice, not a statement about authorship.
+> All 5 members own distinct layers — see team table below.
+
+
 # Campus Threads (KBTU Threads)
 
 | | |
@@ -96,3 +103,17 @@ Details are in [TEST_REPORT.md](TEST_REPORT.md) and [tests/README.md](tests/READ
 ## Documentation
 
 See [docs/README.md](docs/README.md) for the full list: aim and objectives, research, competitors, SWOT, use-case diagram, ER diagram, architecture, user flow, and test and reliability notes. AI use is described in [AI_USAGE.md](AI_USAGE.md).
+
+## Repository layout
+
+
+## For the reviewer
+
+- Evaluate the **current tree**, not the commit history.
+  Weeks 1–4 commits are prototyping; the architecture settled by week 7.
+- Business logic lives in **PostgreSQL functions** (`server/sql/campus_api.sql`),
+  not in Python. Read that file first to understand the system.
+- All 5 team members' code is in this repository. See `AGENTS.md`
+  for the layer-to-file ownership map.
+- Demo credentials (from seed): `adilet@kbtu.kz` / `demo1234`
+
