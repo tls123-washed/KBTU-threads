@@ -45,6 +45,15 @@ async function signedIn(page, index = 0) {
   await page.locator('#navigation').getByRole('button', { name: 'Лента', exact: true }).waitFor();
 }
 const nav = (page, label) => page.locator('#navigation').getByRole('button', { name: label, exact: true }).click();
+// Тема, новогоднее оформление и язык находятся в окне настроек.
+async function openSettings(page) {
+  await page.locator('[data-open-settings]:visible').first().click();
+  await page.locator('#settingsDialog[open]').waitFor();
+}
+async function closeSettings(page) {
+  await page.keyboard.press('Escape');
+  await page.locator('#settingsDialog[open]').waitFor({ state: 'detached' });
+}
 async function publish(page, content, anonymous = false) {
   await nav(page, 'Новый тред');
   await page.locator('textarea[name=content]').fill(content);
@@ -113,11 +122,17 @@ try {
   });
   await test('07 · Тема, зимнее оформление и язык сохраняются', async page => {
     await signedIn(page);
-    await page.getByRole('button', { name: 'Тёмная тема' }).click();
+    await openSettings(page);
+    await page.getByRole('radio', { name: 'Тёмная', exact: true }).check();
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+    await page.getByRole('radio', { name: /^Табло/ }).check();
+    assert.equal(await page.locator('html').getAttribute('data-style'), 'gate');
     await page.reload();
-    await page.getByRole('button', { name: 'Светлая тема' }).waitFor();
+    await page.locator('#navigation').getByRole('button', { name: 'Лента', exact: true }).waitFor();
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+    assert.equal(await page.locator('html').getAttribute('data-style'), 'gate');
+    await openSettings(page);
+    assert.equal(await page.getByRole('radio', { name: 'Тёмная', exact: true }).isChecked(), true);
     await page.screenshot({ path: path.join(output, 'desktop-dark.png') });
     await page.locator('.winter-setting').click();
     await page.locator('#languageSelect').selectOption('en');
@@ -125,9 +140,12 @@ try {
     await page.reload();
     await page.locator('#navigation').getByRole('button', { name: 'Events', exact: true }).waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
-    assert.equal(await page.getByRole('checkbox', { name: 'New Year theme' }).isChecked(), true);
+    await openSettings(page);
+    assert.equal(await page.getByRole('checkbox', { name: /New Year theme/ }).isChecked(), true);
     await page.waitForFunction(() => document.querySelector('#winterScene canvas').width >= innerWidth);
+    await closeSettings(page);
     await page.screenshot({ path:path.join(root,'.runtime/winter-night.png') });
+    await openSettings(page);
     await page.locator('.winter-setting').click();
     assert.equal(await page.locator('#winterScene').isVisible(), false);
   });
@@ -137,7 +155,9 @@ try {
     assert.ok((await page.locator('#navigation').boundingBox()).x < (await page.locator('#phone').boundingBox()).x);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.screenshot({ path: path.join(output, 'desktop-light.png') });
+    await openSettings(page);
     await page.locator('.winter-setting').click();
+    await closeSettings(page);
     for (const [width,height] of [[3840,2160],[2560,1440]]) {
       await page.setViewportSize({ width, height });
       await page.waitForFunction(() => document.querySelector('#winterScene canvas').width === innerWidth);
@@ -162,7 +182,10 @@ try {
     await signedIn(page);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.equal(await page.locator('#navigation').evaluate(el => getComputedStyle(el).position), 'fixed');
+    assert.ok((await page.locator('#navigation').boundingBox()).y > 700);
+    await openSettings(page);
     await page.locator('.winter-setting').click();
+    await closeSettings(page);
     await nav(page, 'Профиль');
     await page.locator('.avatar-picker').waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -170,18 +193,19 @@ try {
   });
   await test('10 · Нажатие анимируется, reduced motion учитывается', async page => {
     await page.goto(fixtures.origin);
-    const toggle = page.locator('#themeToggle');
+    const toggle = page.locator('.settings-btn-full');
     const bounds = await toggle.boundingBox();
     await page.mouse.move(bounds.x + 10, bounds.y + 10);
     await page.mouse.down();
     await delay(70);
     assert.notEqual(await toggle.evaluate(el => getComputedStyle(el).transform), 'none');
     await page.mouse.up();
+    await page.locator('#settingsDialog[open]').waitFor();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.ok(parseFloat(await toggle.evaluate(el => getComputedStyle(el).transitionDuration)) < .01);
     await page.locator('.winter-setting').click();
     await page.waitForFunction(() => document.querySelector('#winterScene canvas').width >= innerWidth);
-    await toggle.click();
+    await page.locator('#settingsDialog .icon-btn').click();
     assert.equal(await page.locator('.snow-bit').count(), 0);
     assert.equal(await page.locator('.winter-flurries').isVisible(), false);
   });

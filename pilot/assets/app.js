@@ -58,15 +58,15 @@ async function api(path, { method = 'GET', body, query, paged = false } = {}) {
 
 const views = createViews(api, app);
 const navigation = [
-  ['feed', 'home', 'Лента'], ['search', 'search', 'Поиск'], ['compose', 'plus', 'Новый тред'],
-  ['communities', 'people', 'Сообщества'], ['events', 'calendar', 'Мероприятия'], ['profile', 'user', 'Профиль'],
+  ['feed', 'home', 'Лента'], ['search', 'search', 'Поиск'], ['compose', 'plus', 'Новый тред', 'Создать'],
+  ['communities', 'people', 'Сообщества', 'Клубы'], ['events', 'calendar', 'Мероприятия', 'События'], ['profile', 'user', 'Профиль'],
 ];
 const titles = {
   login: 'Добро пожаловать', register: 'Создать аккаунт',
   microsoftProfile: 'Твой профиль', feed: 'Лента кампуса', search: 'Поиск',
   compose: 'Новый тред', communities: 'Сообщества', community: 'Сообщество',
   profile: 'Профиль', events: 'Мероприятия', createCommunity: 'Новое сообщество',
-  createEvent: 'Новое мероприятие', event: 'Мероприятие', analytics: 'Сводка команды',
+  createEvent: 'Новое мероприятие', event: 'Мероприятие', analytics: 'Сводка команды', thread: 'Тред',
 };
 document.documentElement.lang = language();
 $('#languageSelect').value = language();
@@ -82,8 +82,9 @@ for (const element of document.querySelectorAll('[data-i18n]')) element.textCont
 for (const [marker, attribute] of [['data-i18n-aria', 'aria-label'], ['data-i18n-placeholder', 'placeholder']]) {
   for (const element of document.querySelectorAll(`[${marker}]`)) element.setAttribute(attribute, t(element.getAttribute(attribute)));
 }
-$('#navigation').innerHTML = navigation.map(([name, symbol, label]) =>
-  `<button data-act="nav" data-go="${name}" aria-label="${t(label)}">${icon(symbol)}<span>${t(label)}</span></button>`).join('');
+// Короткая подпись нужна только нижней панели на телефоне.
+$('#navigation').innerHTML = navigation.map(([name, symbol, label, short = label]) =>
+  `<button data-act="nav" data-go="${name}" aria-label="${t(label)}">${icon(symbol)}<span class="nav-long">${t(label)}</span><span class="nav-short">${t(short)}</span></button>`).join('');
 
 async function render() {
   const version = ++renderVersion;

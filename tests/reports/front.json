@@ -1,105 +1,105 @@
 {
-  "testedAt": "2026-11-27T07:53:22.503Z",
+  "testedAt": "2026-12-09T16:31:21.273Z",
   "tests": [
     {
       "name": "01 · Сайт открывается без общего пароля",
       "passed": true,
-      "milliseconds": 293
+      "milliseconds": 3367
     },
     {
       "name": "02 · Вход по имени пользователя и паролю",
       "passed": true,
-      "milliseconds": 512
+      "milliseconds": 3345
     },
     {
       "name": "03 · Сессия сохраняется после обновления страницы",
       "passed": true,
-      "milliseconds": 239
+      "milliseconds": 3518
     },
     {
       "name": "04 · Выход закрывает сессию",
       "passed": true,
-      "milliseconds": 591
+      "milliseconds": 3462
     },
     {
       "name": "05 · Регистрация с адресом КБТУ",
       "passed": true,
-      "milliseconds": 478
+      "milliseconds": 3345
     },
     {
       "name": "06 · Другой почтовый домен отклоняется",
       "passed": true,
-      "milliseconds": 277
+      "milliseconds": 3121
     },
     {
       "name": "07 · Тема, зимнее оформление и язык сохраняются",
       "passed": true,
-      "milliseconds": 989
+      "milliseconds": 6849
     },
     {
       "name": "08 · Десктоп использует боковую навигацию и широкую ленту",
       "passed": true,
-      "milliseconds": 918
+      "milliseconds": 4796
     },
     {
       "name": "09 · Мобильный экран помещается в 390 пикселей",
       "passed": true,
-      "milliseconds": 328
+      "milliseconds": 4444
     },
     {
       "name": "10 · Нажатие анимируется, reduced motion учитывается",
       "passed": true,
-      "milliseconds": 477
+      "milliseconds": 3307
     },
     {
       "name": "11 · Публикация нового треда",
       "passed": true,
-      "milliseconds": 322
+      "milliseconds": 3540
     },
     {
       "name": "12 · Лайк добавляется и убирается",
       "passed": true,
-      "milliseconds": 357
+      "milliseconds": 3525
     },
     {
       "name": "13 · Ответ сохраняется в треде",
       "passed": true,
-      "milliseconds": 345
+      "milliseconds": 3581
     },
     {
       "name": "14 · Анонимная публикация скрывает автора",
       "passed": true,
-      "milliseconds": 303
+      "milliseconds": 3575
     },
     {
       "name": "15 · Удаление своей публикации",
       "passed": true,
-      "milliseconds": 318
+      "milliseconds": 3644
     },
     {
       "name": "16 · Поиск постов, точного хэштега, сообществ и мероприятий",
       "passed": true,
-      "milliseconds": 405
+      "milliseconds": 3682
     },
     {
       "name": "17 · Сообщество сохраняет последнего администратора",
       "passed": true,
-      "milliseconds": 355
+      "milliseconds": 3553
     },
     {
       "name": "18 · Новое мероприятие с фото открывается за пределами первой страницы",
       "passed": true,
-      "milliseconds": 476
+      "milliseconds": 3770
     },
     {
       "name": "19 · Получение бесплатного пропуска",
       "passed": true,
-      "milliseconds": 287
+      "milliseconds": 3532
     },
     {
       "name": "20 · Страницы ленты переходят без дублей",
       "passed": true,
-      "milliseconds": 260
+      "milliseconds": 3537
     }
   ]
 }

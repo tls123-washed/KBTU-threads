@@ -1,30 +1,30 @@
 {
-  "testedAt": "2026-11-25T12:24:12.534Z",
+  "testedAt": "2026-12-09T16:20:05.645Z",
   "tests": [
     {
       "name": "Гость видит вход без запросов настроек и сессии",
       "passed": true,
-      "milliseconds": 144
+      "milliseconds": 3111
     },
     {
       "name": "Ошибка проверки сессии допускает повтор без потери cookie",
       "passed": true,
-      "milliseconds": 117
+      "milliseconds": 3001
     },
     {
       "name": "Зависший запрос сессии завершается сообщением и повтором",
       "passed": true,
-      "milliseconds": 15217
+      "milliseconds": 16601
     },
     {
       "name": "Сбой загрузки JavaScript показывает независимую кнопку перезагрузки",
       "passed": true,
-      "milliseconds": 124
+      "milliseconds": 1662
     },
     {
       "name": "Зависшая загрузка JavaScript не оставляет бесконечный индикатор",
       "passed": true,
-      "milliseconds": 12132
+      "milliseconds": 13627
     }
   ]
 }

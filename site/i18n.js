@@ -1,6 +1,14 @@
 // Русские строки интерфейса служат ключами. Данные пользователей не переводятся.
 const en = {
   'Новогодняя тема': 'New Year theme', 'Изменить фото': 'Change photo',
+  'Настройки': 'Settings', 'Закрыть': 'Close', 'Стиль оформления': 'Interface style',
+  'Схема': 'Circuit', 'Треды как дорожки на плате': 'Threads drawn as circuit traces',
+  'Табло': 'Board', 'Афиша как табло вылетов': 'Events shown like a departures board',
+  'Метро': 'Metro', 'Разделы как станции на линии': 'Sections as stations on a line',
+  'Классика': 'Classic', 'Спокойный интерфейс без акцентов': 'A calm interface without accents',
+  'Создать': 'New', 'Клубы': 'Clubs', 'События': 'Events',
+  'Цветовая тема': 'Colour theme', 'Светлая': 'Light', 'Тёмная': 'Dark', 'Как в системе': 'Match system',
+  'Снег, гирлянды и шапочки на аватарах': 'Snow, ornaments and hats on avatars',
   'Фото профиля сохранено.': 'Profile photo saved.', 'Не удалось обработать фото профиля.': 'Could not process the profile photo.',
   'Перейти к содержимому': 'Skip to content',
   'Campus Threads — главная': 'Campus Threads home',

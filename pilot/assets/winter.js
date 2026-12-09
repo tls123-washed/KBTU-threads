@@ -57,7 +57,9 @@ function draw() {
     if (i % 12 === 0) star(x,y,2+random()*3,pick('#c69c72','#eddbb0'));
     else circle(x,y,.5+random()*1.1,pick('#fffdf5','#bfccdf'));
   }
-  const moonX = w * (w < 700 ? .90 : .92), moonY = Math.max(55,h*.15);
+  // Луна стоит в свободном поле справа от колонок, а не под краем шапки страницы.
+  const wide = w >= 1250;
+  const moonX = wide ? w - 38 : w * (w < 700 ? .90 : .92), moonY = wide ? h * .5 : Math.max(55,h*.15);
   const radius = Math.min(48, Math.max(18,w*.024));
   const halo = ctx.createRadialGradient(moonX,moonY,radius*.85,moonX,moonY,radius*2.2);
   halo.addColorStop(0,pick('#f9c4705c','#ffe3a432')); halo.addColorStop(1,'transparent');
@@ -142,7 +144,7 @@ function draw() {
     }
     ctx.restore();
   }
-  for(const mirror of [false,true]){
+  for(const mirror of w >= 761 ? [false] : [false,true]){
     ctx.save();ctx.translate(mirror?w:0,0);ctx.scale(mirror?-scale:scale,scale);
     for(const [x,y,len,angle] of [[-12,12,169,.15],[3,16,103,.76],[36,21,87,.54],[80,25,65,.39],[21,-1,106,.18]]) bough(x,y,len,angle);
     for(const [x,y,r,color] of [[24,83,9,'#ae383d'],[61,67,6,'#cf9c5f']]){

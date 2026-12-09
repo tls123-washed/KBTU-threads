@@ -1,46 +1,54 @@
 (() => {
-  const preference = matchMedia('(prefers-color-scheme: dark)');
-  let saved;
-  try { saved = localStorage.getItem('campus-theme'); } catch {}
   const root = document.documentElement;
-  try { root.toggleAttribute('data-winter', localStorage.getItem('campus-winter') === 'on'); } catch {}
-  const chosen = saved === 'light' || saved === 'dark' ? saved : null;
-  document.documentElement.dataset.theme = chosen || (preference.matches ? 'dark' : 'light');
-  function updateControl() {
-    const dark = document.documentElement.dataset.theme === 'dark';
-    const toggle = document.getElementById('themeToggle');
-    if (toggle) {
-      toggle.setAttribute('aria-pressed', String(dark));
-      let english = false;
-      try { english = localStorage.getItem('campus-language') === 'en'; } catch {}
-      document.getElementById('themeLabel').textContent = english
-        ? (dark ? 'Light theme' : 'Dark theme') : (dark ? 'Светлая тема' : 'Тёмная тема');
-    }
-  }
+  const preference = matchMedia('(prefers-color-scheme: dark)');
+  const STYLES = ['circuit', 'gate', 'metro', 'classic'];
+  const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const write = (key, value) => {
+    try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch {}
+  };
+  const themeChoice = () => {
+    const saved = read('campus-theme');
+    return saved === 'light' || saved === 'dark' ? saved : 'system';
+  };
+  const applyTheme = () => {
+    const choice = themeChoice();
+    root.dataset.theme = choice === 'system' ? (preference.matches ? 'dark' : 'light') : choice;
+  };
+  const savedStyle = read('campus-style');
+  root.dataset.style = STYLES.includes(savedStyle) ? savedStyle : 'circuit';
+  root.toggleAttribute('data-winter', read('campus-winter') === 'on');
+  applyTheme();
+
   document.addEventListener('DOMContentLoaded', () => {
+    const dialog = document.getElementById('settingsDialog');
     const winterToggle = document.getElementById('winterToggle');
     winterToggle.checked = root.hasAttribute('data-winter');
     const loadWinter = () => import('/assets/winter.js').then(module => module.updateWinter());
     if (winterToggle.checked) loadWinter();
     winterToggle.addEventListener('change', () => {
       root.toggleAttribute('data-winter', winterToggle.checked);
-      try { localStorage.setItem('campus-winter', winterToggle.checked ? 'on' : 'off'); } catch {}
+      write('campus-winter', winterToggle.checked ? 'on' : 'off');
       loadWinter();
     });
-    updateControl();
-    document.getElementById('themeToggle').addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem('campus-theme', next); } catch {}
-      updateControl();
-    });
-  });
-  preference.addEventListener('change', event => {
-    let stored;
-    try { stored = localStorage.getItem('campus-theme'); } catch {}
-    if (!stored) {
-      document.documentElement.dataset.theme = event.matches ? 'dark' : 'light';
-      updateControl();
+    for (const input of document.querySelectorAll('input[name="appTheme"]')) {
+      input.checked = input.value === themeChoice();
+      input.addEventListener('change', () => {
+        write('campus-theme', input.value === 'system' ? null : input.value);
+        applyTheme();
+      });
     }
+    for (const input of document.querySelectorAll('input[name="appStyle"]')) {
+      input.checked = input.value === root.dataset.style;
+      input.addEventListener('change', () => {
+        root.dataset.style = input.value;
+        write('campus-style', input.value);
+      });
+    }
+    for (const button of document.querySelectorAll('[data-open-settings]')) {
+      button.addEventListener('click', () => dialog.showModal());
+    }
+    // Клик по затемнённому фону закрывает окно настроек.
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   });
+  preference.addEventListener('change', () => { if (themeChoice() === 'system') applyTheme(); });
 })();
