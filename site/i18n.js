@@ -120,7 +120,7 @@ const en = {
   'Роль выдана.': 'Role granted.', 'Роль снята.': 'Role revoked.',
   'Админ-панель доступна модераторам сайта.': 'The admin panel is available to site moderators.',
   'Вместимость не может быть меньше числа выданных пропусков.': 'Capacity cannot be lower than the number of issued tickets.',
-  'Нельзя снять роль модератора с самого себя.': 'You cannot remove your own moderator role.',
+  'Нельзя снять роль модератора с самого себя.': 'You cannot remove your own moderator role.', 'Регистрация по домену сейчас отключена.': 'Domain sign-up is currently turned off.', 'Вход через Microsoft ещё не настроен.': 'Microsoft sign-in is not set up yet.', 'Вы уже вошли в Campus Threads.': 'You are already signed in to Campus Threads.', 'Срок входа истёк. Нажмите «Войти через Microsoft» снова.': 'The sign-in attempt expired. Click “Sign in with Microsoft” again.', 'Сообщество ответа определяется по исходному треду.': 'A reply belongs to the community of its thread.', 'Хэштег может содержать до 50 символов.': 'A hashtag can have up to 50 characters.',
 };
 
 export function language() {
