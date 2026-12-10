@@ -1,0 +1,6 @@
+{
+  "checked_at": "2026-12-09T18:45Z",
+  "database": "Neon production (eu-central-1), read-only transaction",
+  "query_file": "integrity_checks.sql",
+  "results": {"non_kbtu_users": 0, "overbooked_events": 0, "duplicate_tickets": 0, "communities_without_admin": 0, "impossible_check_ins": 0, "orphan_replies": 0, "archived_events": 4, "upcoming_events": 18, "first_version": 1, "last_version": 12, "versions": 12}
+}
