@@ -1,0 +1,41 @@
+{
+ "tested_at": "2026-12-09T18:33:18+00:00",
+ "target": "https://campus-threads-am1s.onrender.com",
+ "client": "Almaty, home internet, 10 sequential requests per URL, new HTTPS connection each time",
+ "results": {
+  "/": {
+   "status": 200,
+   "n": 10,
+   "median_ms": 402,
+   "min_ms": 360,
+   "max_ms": 562,
+   "server_timing_median": {
+    "app": 1.6
+   },
+   "revision": "826cb4f0700d"
+  },
+  "/api/health": {
+   "status": 200,
+   "n": 10,
+   "median_ms": 641,
+   "min_ms": 605,
+   "max_ms": 1228,
+   "server_timing_median": {
+    "app": 285.7,
+    "dbwait": 142.6
+   },
+   "revision": "826cb4f0700d"
+  },
+  "/api/auth/me": {
+   "status": 401,
+   "n": 10,
+   "median_ms": 338,
+   "min_ms": 310,
+   "max_ms": 406,
+   "server_timing_median": {
+    "app": 0.7
+   },
+   "revision": "826cb4f0700d"
+  }
+ }
+}
